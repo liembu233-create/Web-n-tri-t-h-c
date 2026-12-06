@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập Trắc Nghiệm Triết Học Mác - Lênin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            academic: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              700: '#1e3a8a',
+              800: '#1e293b',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Tùy chỉnh thanh cuộn gọn gàng */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 font-bold text-lg shrink-0">
+          ML
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+            Ngân Hàng Trắc Nghiệm Triết Học Mác - Lênin
+          </h1>
+          <p class="text-xs text-slate-300">Ôn tập tuần tự từng câu • Chấm điểm Đúng / Sai tức thì</p>
+        </div>
+      </div>
+
+      <!-- Thống kê thời gian thực -->
+      <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+        <div class="bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Đúng: <strong id="stat-correct" class="text-white">0</strong>
+        </div>
+        <div class="bg-rose-500/20 border border-rose-400/30 text-rose-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 font-medium">
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          Sai: <strong id="stat-wrong" class="text-white">0</strong>
+        </div><div class="bg-slate-700/70 border border-slate-600 text-slate-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 font-medium">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+          Chưa làm: <strong id="stat-unanswered" class="text-white">0</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thanh tiến độ -->
+    <div class="w-full bg-slate-800 h-1.5">
+      <div id="progress-bar" class="bg-gradient-to-r from-amber-400 to-emerald-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Thanh công cụ lọc & tìm kiếm -->
+  <div class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <!-- Lọc theo Chương & Mức độ -->
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="filter-chapter" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-800 font-medium">
+          <option value="ALL">Tất cả các chương</option>
+          <option value="1">Chương 1: Khái luận Triết học (Câu 1 - 70)</option>
+          <option value="2">Chương 2: Chủ nghĩa duy vật biện chứng (Câu 71 - 260)</option>
+          <option value="3">Chương 3: Chủ nghĩa duy vật lịch sử (Câu 261 - 450)</option>
+        </select>
+
+        <select id="filter-level" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-800 font-medium">
+          <option value="ALL">Mọi mức độ</option>
+          <option value="DE">Mức độ: Dễ [DE]</option>
+          <option value="TB">Mức độ: Trung bình [TB]</option>
+          <option value="KH">Mức độ: Khó [KH]</option>
+        </select>
+
+        <select id="filter-status" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-800 font-medium">
+          <option value="ALL">Tất cả trạng thái</option>
+          <option value="UNANSWERED">Chưa làm</option>
+          <option value="WRONG">Câu làm sai</option>
+          <option value="CORRECT">Câu làm đúng</option>
+        </select>
+      </div>
+
+      <!-- Tìm kiếm & Thao tác -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative flex-1 sm:w-64">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Tìm nội dung hoặc số câu..."
+            class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl pl-9 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-800"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </div>
+
+        <button id="btn-open-import" class="px-3 py-2 text-sm font-medium text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition cursor-pointer">
+          + Nhập thêm câu hỏi
+        </button>
+
+        <button id="btn-reset-all" class="px-3 py-2 text-sm font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition cursor-pointer">
+          Làm lại từ đầu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nội dung chính -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Cột trái: Khu vực làm bài trắc nghiệm (8 cột trên desktop) -->
+    <section class="lg:col-span-8 flex flex-col gap-4">
+      <div id="quiz-card" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 transition-all">
+        <!-- Thông tin đầu câu hỏi -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span id="q-badge-number" class="px-3 py-1 rounded-xl bg-blue-950 text-white text-sm font-bold">
+              Câu 1
+            </span>
+            <span id="q-badge-chapter" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">
+              Chương 1
+            </span>
+            <span id="q-badge-level" class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+              Dễ
+            </span>
+          </div>
+          <span id="q-position-text" class="text-xs font-medium text-slate-500">
+            Câu 1 / 160 trong danh sách lọc
+          </span>
+        </div>
+
+        <!-- Nội dung câu hỏi -->
+        <h2 id="q-text" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-6">
+          Đang tải câu hỏi...
+        </h2>
+
+        <!-- 4 Đáp án A, B, C, D -->
+        <div id="options-container" class="flex flex-col gap-3">
+          <!-- Render bằng JS -->
+        </div>
+
+        <!-- Hộp kết quả Đúng / Sai & Giải thích -->
+        <div id="feedback-box" class="hidden mt-6 p-4 rounded-2xl border transition-all">
+          <div class="flex items-start gap-3">
+            <div id="feedback-icon" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 font-bold text-sm"></div>
+            <div class="flex-1">
+              <p id="feedback-title" class="font-bold text-sm sm:text-base"></p>
+              <p id="feedback-explanation" class="text-xs sm:text-sm mt-1 leading-relaxed opacity-95"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thanh điều hướng dưới cùng --><div class="mt-7 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <button id="btn-prev" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 font-semibold text-sm flex items-center gap-2 transition cursor-pointer">
+            <span>←</span> Câu trước
+          </button>
+
+          <button id="btn-retry-current" class="px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-sm transition cursor-pointer">
+            Làm lại câu này
+          </button>
+
+          <button id="btn-next" class="px-5 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm flex items-center gap-2 shadow-sm transition cursor-pointer">
+            Câu tiếp theo <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mẹo phím tắt -->
+      <div class="bg-slate-100/80 border border-slate-200/80 rounded-2xl px-4 py-3 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+        <span>💡 <strong>Mẹo ôn tập nhanh:</strong> Nhấn phím <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded">A</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-
